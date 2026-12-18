@@ -1,0 +1,32 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+
+# Django
+staticfiles/
+media/
+*.log
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Git and editors
+.git/
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+
+# Local databases and submission archives
+db.sqlite3
+*.sqlite3
+*.sql
+*.zip
