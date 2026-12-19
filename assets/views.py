@@ -39,6 +39,7 @@ from .permissions import (
     get_user_base,
     IsPurchaseAllowed,
     RoleAccessPermission,
+    PublicReadOnlyRolePermission,
 )
 
 from .services import (

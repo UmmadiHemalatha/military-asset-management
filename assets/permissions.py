@@ -19,6 +19,44 @@ def get_user_base(user):
         return None
 
 
+class PublicReadOnlyRolePermission(BasePermission):
+    def has_permission(self, request, view):
+        if request.method in SAFE_METHODS:
+            return True
+
+        role = get_user_role(request.user)
+        allowed_roles = getattr(view, "allowed_roles", [])
+        return role in allowed_roles
+
+    def has_object_permission(self, request, view, obj):
+        if request.method in SAFE_METHODS:
+            return True
+
+        role = get_user_role(request.user)
+
+        if role == "ADMIN":
+            return True
+
+        base = get_user_base(request.user)
+
+        if base is None:
+            return False
+
+        if hasattr(obj, "base_id"):
+            return obj.base_id == base.id
+
+        if hasattr(obj, "source_base_id"):
+            return (
+                obj.source_base_id == base.id
+                or obj.destination_base_id == base.id
+            )
+
+        if isinstance(obj, type(base)):
+            return obj.id == base.id
+
+        return False
+
+
 class RoleAccessPermission(BasePermission):
     def has_permission(self, request, view):
         role = get_user_role(request.user)
