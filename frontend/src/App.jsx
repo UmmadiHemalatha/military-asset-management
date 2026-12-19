@@ -144,7 +144,7 @@ function App() {
     if (fromDate) params.start_date = fromDate
     if (toDate) params.end_date = toDate
 
-    const response = await api.get('stock-summary/', { params })
+    const response = await api.get('/stock-summary/', { params })
     setStock(response.data)
   }
 
