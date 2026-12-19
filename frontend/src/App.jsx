@@ -97,14 +97,6 @@ function EquipmentOptions({ equipment }) {
 function App() {
   const [activePage, setActivePage] = useState('Dashboard')
 
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    () => Boolean(sessionStorage.getItem('auth'))
-  )
-  const [loginUsername, setLoginUsername] = useState('')
-  const [loginPassword, setLoginPassword] = useState('')
-  const [loginError, setLoginError] = useState('')
-  const [loginLoading, setLoginLoading] = useState(false)
-
   const [stock, setStock] = useState([])
   const [bases, setBases] = useState([])
   const [equipment, setEquipment] = useState([])
@@ -138,42 +130,6 @@ function App() {
     { name: 'Expenditures', icon: TrendingDown },
   ]
 
-  async function handleLogin(event) {
-    event.preventDefault()
-    setLoginError('')
-    setLoginLoading(true)
-
-    try {
-      const credentials = btoa(`${loginUsername.trim()}:${loginPassword}`)
-      sessionStorage.setItem('auth', credentials)
-
-      await api.get('bases/')
-
-      setIsAuthenticated(true)
-      setLoginPassword('')
-      setActivePage('Dashboard')
-    } catch (err) {
-      sessionStorage.removeItem('auth')
-      setLoginError(
-        err.response?.data?.detail ||
-        'Login failed. Please check your username and password.'
-      )
-    } finally {
-      setLoginLoading(false)
-    }
-  }
-
-  function handleLogout() {
-    sessionStorage.removeItem('auth')
-    setIsAuthenticated(false)
-    setLoginUsername('')
-    setLoginPassword('')
-    setLoginError('')
-    setError('')
-    setSuccess('')
-    setActivePage('Dashboard')
-  }
-
   async function loadCommonData() {
     const [baseResponse, equipmentResponse] = await Promise.all([
       api.get('bases/'),
@@ -188,7 +144,7 @@ function App() {
     if (fromDate) params.start_date = fromDate
     if (toDate) params.end_date = toDate
 
-    const response = await api.get('stock-summary/', { params })
+    const response = await api.get('/stock-summary/', { params })
     setStock(response.data)
   }
 
@@ -223,8 +179,6 @@ function App() {
   }
 
   async function loadPage() {
-    if (!isAuthenticated) return
-
     setLoading(true)
     setError('')
     setSuccess('')
@@ -249,7 +203,7 @@ function App() {
       setError(
         err.response?.data
           ? JSON.stringify(err.response.data)
-          : 'Unable to load data. Check the API connection.'
+          : 'Unable to load data. Check that Django is running.'
       )
     } finally {
       setLoading(false)
@@ -257,10 +211,8 @@ function App() {
   }
 
   useEffect(() => {
-    if (isAuthenticated) {
-      loadPage()
-    }
-  }, [activePage, isAuthenticated])
+    loadPage()
+  }, [activePage])
 
   async function refreshDashboard() {
     setLoading(true)
@@ -283,9 +235,11 @@ function App() {
     setToDate('')
     setFilterBase('')
     setFilterType('')
-    api.get('stock-summary/')
-      .then((response) => setStock(response.data))
-      .catch(() => setError('Unable to reset dashboard filters.'))
+    setTimeout(() => {
+      api.get('stock-summary/')
+        .then((response) => setStock(response.data))
+        .catch(() => setError('Unable to reset dashboard filters.'))
+    }, 0)
   }
 
   const filteredStock = stock.filter((item) => {
@@ -859,86 +813,6 @@ function App() {
     }
   }
 
-  if (!isAuthenticated) {
-    return (
-      <div style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: '#f1f5f9',
-        fontFamily: 'Arial, sans-serif',
-        padding: '20px',
-        boxSizing: 'border-box'
-      }}>
-        <form onSubmit={handleLogin} style={{
-          background: 'white',
-          padding: '35px',
-          borderRadius: '12px',
-          width: '340px',
-          maxWidth: '100%',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.1)'
-        }}>
-          <h2 style={{ textAlign: 'center' }}>Military AMS</h2>
-          <p style={{ textAlign: 'center', color: '#64748b' }}>
-            Secure Asset Management Login
-          </p>
-
-          <label style={{ display: 'block', marginTop: '22px' }}>
-            Username
-          </label>
-          <input
-            required
-            autoComplete="username"
-            value={loginUsername}
-            onChange={(e) => setLoginUsername(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '11px',
-              margin: '10px 0 18px',
-              boxSizing: 'border-box'
-            }}
-          />
-
-          <label style={{ display: 'block' }}>Password</label>
-          <input
-            required
-            type="password"
-            autoComplete="current-password"
-            value={loginPassword}
-            onChange={(e) => setLoginPassword(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '11px',
-              margin: '10px 0 18px',
-              boxSizing: 'border-box'
-            }}
-          />
-
-          {loginError && (
-            <p style={{ color: 'red', fontSize: '14px' }}>{loginError}</p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loginLoading}
-            style={{
-              width: '100%',
-              padding: '12px',
-              background: '#1d4ed8',
-              color: 'white',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer'
-            }}
-          >
-            {loginLoading ? 'Logging in...' : 'Login'}
-          </button>
-        </form>
-      </div>
-    )
-  }
-
   return (
     <div className="app">
       <aside className="sidebar">
@@ -962,10 +836,10 @@ function App() {
           ))}
         </nav>
 
-        <button className="sidebar-footer" onClick={handleLogout}>
+        <div className="sidebar-footer">
           <LogOut size={17} />
-          <span>Logout</span>
-        </button>
+          <span>Secure Asset Management</span>
+        </div>
       </aside>
 
       <main className="main">
