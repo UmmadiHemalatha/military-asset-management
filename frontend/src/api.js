@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: 'https://military-asset-management-6a2j.onrender.com/api/',
+  baseURL: '/api/',
   headers: {
     'Content-Type': 'application/json',
   },
